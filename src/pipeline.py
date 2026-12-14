@@ -2,10 +2,12 @@
 
 Owner: Tech Lead (role 1). Each pipeline is driven by one YAML file in ``configs/``.
 
-Data flow between stages (to be completed with the block diagrams in Week 12):
+Data flow between stages (block diagrams per pipeline: ``python -m src.block_diagrams``,
+written to ``report/figures/``):
 
     raw image  --load_image-->  uint8 (H, W) 0-255
-      --> enhancement / restoration --> uint8 or float64 (H, W)
+      --> enhancement / restoration / frequency --> uint8 (H, W)
+          (filters compute in float64 internally and round back to uint8)
       --> segmentation              --> bool (H, W), True = defect candidate
       --> morphology                --> bool (H, W)
       --> measurement               --> list of boxes, count, area %
