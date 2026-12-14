@@ -1,0 +1,16 @@
+digraph pipeline {
+  graph [rankdir=TB, nodesep=0.3, ranksep=0.35, fontname="Helvetica", labelloc=t, label=<<b>Pipeline A</b><br/><font point-size="10">pixel parameters for 1024-px cells, scaled with image width<br/>filters compute in float64 inside a block and return uint8</font>>];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#555555", width=3.2];
+  edge [fontname="Helvetica", fontsize=10, color="#555555"];
+  s0 [label=<<b>Input</b><br/><font point-size="10">load_image: EL cell, grayscale</font>>, fillcolor="#E8E8E8"];
+  s1 [label=<<b>Enhancement</b><br/><font point-size="10">contrast_stretch(low_pct=1, high_pct=99)</font><br/><font point-size="10">gaussian(ksize=5, sigma=1)</font>>, fillcolor="#DCEBFA"];
+  s2 [label=<<b>Segmentation</b><br/><font point-size="10">otsu(dark_objects=True)</font>>, fillcolor="#FCE8D2"];
+  s3 [label=<<b>Morphology</b><br/><font point-size="10">opening(shape=square, size=3)</font>>, fillcolor="#DFF2E1"];
+  s4 [label=<<b>Measurement</b><br/><font point-size="10">connected components (8-conn.)</font><br/><font point-size="10">min_area = 20</font>>, fillcolor="#F5F5F5"];
+  out [shape=plaintext, style="", label="result"];
+  s0 -> s1 [label="  uint8 (H, W)"];
+  s1 -> s2 [label="  uint8 (H, W)"];
+  s2 -> s3 [label="  bool (H, W)"];
+  s3 -> s4 [label="  bool (H, W)"];
+  s4 -> out [label="  boxes, count, area %"];
+}
