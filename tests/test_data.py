@@ -12,6 +12,7 @@ from src.data import (
     load_annotations,
     load_image,
     make_split,
+    quantize_gray_levels,
     save_split,
 )
 
@@ -227,3 +228,44 @@ def test_downsample_rejects_invalid_factor(factor):
 
     with pytest.raises(ValueError, match="factor"):
         downsample(image, factor)
+
+
+def test_quantize_gray_levels_hand_worked_example():
+    image = np.array([[0, 3, 4], [7, 130, 255]], dtype=np.uint8)
+
+    result = quantize_gray_levels(image, levels=64)
+
+    # Step 256 // 64 = 4: each value drops to the lower edge of its 4-wide bin.
+    np.testing.assert_array_equal(result, [[0, 0, 4], [4, 128, 252]])
+    assert result.dtype == np.uint8
+
+
+def test_quantize_gray_levels_matches_float_reference_and_level_count():
+    image = np.arange(256, dtype=np.uint8).reshape(16, 16)
+
+    for levels in (2, 16, 64, 128):
+        step = 256 // levels
+        expected = (np.floor(image / step) * step).astype(np.uint8)
+        result = quantize_gray_levels(image, levels)
+        np.testing.assert_array_equal(result, expected)
+        assert len(np.unique(result)) == levels
+
+
+def test_quantize_gray_levels_256_is_identity_copy():
+    image = np.arange(256, dtype=np.uint8).reshape(16, 16)
+
+    result = quantize_gray_levels(image, 256)
+
+    np.testing.assert_array_equal(result, image)
+    assert result is not image
+
+
+@pytest.mark.parametrize("levels", [0, 1, 3, 100, 512, 64.0, True])
+def test_quantize_gray_levels_rejects_invalid_levels(levels):
+    with pytest.raises(ValueError, match="levels"):
+        quantize_gray_levels(np.zeros((2, 2), dtype=np.uint8), levels)
+
+
+def test_quantize_gray_levels_rejects_non_uint8():
+    with pytest.raises(ValueError, match="uint8"):
+        quantize_gray_levels(np.zeros((2, 2), dtype=np.float64), 64)

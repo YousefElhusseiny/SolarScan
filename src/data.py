@@ -270,3 +270,35 @@ def downsample(image: np.ndarray, factor: int) -> np.ndarray:
     rows = (np.arange(out_height) * height // out_height).astype(int)
     cols = (np.arange(out_width) * width // out_width).astype(int)
     return image[np.ix_(rows, cols)]
+
+
+def quantize_gray_levels(image: np.ndarray, levels: int) -> np.ndarray:
+    """Reduce a grayscale uint8 image to ``levels`` evenly spaced gray levels.
+
+    Uniform quantisation: with step ``s = 256 // levels`` every value ``v`` maps to the
+    lower edge of its bin, ``(v // s) * s``. For 64 levels ``s = 4``, so 0-3 -> 0,
+    4-7 -> 4, ..., 252-255 -> 252. ``levels = 256`` returns an unchanged copy.
+
+    Args:
+        image: Grayscale uint8 array with shape (H, W) and values in [0, 255].
+        levels: Number of gray levels, a power of two in [2, 256].
+
+    Returns:
+        A grayscale uint8 array with the same shape and at most ``levels`` distinct
+        values, each a multiple of ``256 // levels``.
+    """
+    if not isinstance(image, np.ndarray) or image.ndim != 2:
+        raise ValueError("image must be a two-dimensional grayscale array")
+    if image.size == 0:
+        raise ValueError("image must not be empty")
+    if image.dtype != np.uint8:
+        raise ValueError("image must have dtype uint8 and values in [0, 255]")
+    if (
+        isinstance(levels, bool)
+        or not isinstance(levels, (int, np.integer))
+        or not 2 <= levels <= 256
+        or levels & (levels - 1)
+    ):
+        raise ValueError("levels must be a power of two in [2, 256]")
+    step = 256 // int(levels)
+    return (image // step) * step
