@@ -27,8 +27,6 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
 from src.config import load_pipeline_config
@@ -43,6 +41,10 @@ from src.enhancement import (
 from src.evaluate import evaluate_dataset, read_ids_file, write_evaluation
 from src.run_baselines import append_log, summary_rows
 
+# Configure the non-interactive backend before importing pyplot.
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
 
 METHODS = (
     "contrast_stretch",
@@ -53,7 +55,15 @@ METHODS = (
 )
 
 DEFAULT_CONFIG = Path("configs/pipeline_a.yaml")
-IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
+
+IMAGE_SUFFIXES = (
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".bmp",
+    ".tif",
+    ".tiff",
+)
 
 
 def enhancement_configs(
@@ -67,11 +77,14 @@ def enhancement_configs(
 
     configs = []
 
-    original_ops = copy.deepcopy(base_config.get("enhancement", []))
+    original_ops = copy.deepcopy(
+        base_config.get("enhancement", [])
+    )
 
     contrast_index = next(
         (
-            i for i, op in enumerate(original_ops)
+            i
+            for i, op in enumerate(original_ops)
             if op.get("op") == "contrast_stretch"
         ),
         None,
@@ -84,18 +97,22 @@ def enhancement_configs(
 
     replacements = {
         "contrast_stretch": original_ops[contrast_index],
+
         "gamma": {
             "op": "gamma",
             "gamma": gamma_value,
         },
+
         "histogram_equalization": {
             "op": "histogram_equalization",
         },
+
         "clahe": {
             "op": "clahe",
             "clip": clahe_clip,
-            "tiles": clahe_tiles,
+            "tiles": (clahe_tiles, clahe_tiles),
         },
+
         "flatten_background": {
             "op": "flatten_background",
             "ksize": background_ksize,
@@ -103,13 +120,18 @@ def enhancement_configs(
     }
 
     for method in METHODS:
+
         config = copy.deepcopy(base_config)
 
         ops = copy.deepcopy(original_ops)
+
         ops[contrast_index] = replacements[method]
 
         config["enhancement"] = ops
-        config["name"] = f"pipeline_a-enhancement-{method}"
+
+        config["name"] = (
+            f"pipeline_a-enhancement-{method}"
+        )
 
         configs.append((method, config))
 
@@ -120,6 +142,7 @@ def enhance_image(image, method, config):
     """Apply one enhancement method for visualization."""
 
     if method == "contrast_stretch":
+
         return contrast_stretch(
             image,
             config["low_pct"],
@@ -127,22 +150,34 @@ def enhance_image(image, method, config):
         )
 
     if method == "gamma":
-        return gamma_correction(image, config["gamma"])
+
+        return gamma_correction(
+            image,
+            config["gamma"],
+        )
 
     if method == "histogram_equalization":
+
         return histogram_equalization(image)
 
     if method == "clahe":
+
         return clahe(
             image,
             config["clip"],
-            (config["tiles"], config["tiles"]),
+            config["tiles"],
         )
 
     if method == "flatten_background":
-        return flatten_background(image, config["ksize"])
 
-    raise ValueError(f"Unknown enhancement method: {method}")
+        return flatten_background(
+            image,
+            config["ksize"],
+        )
+
+    raise ValueError(
+        f"Unknown enhancement method: {method}"
+    )
 
 
 def save_comparison_figure(
@@ -155,22 +190,48 @@ def save_comparison_figure(
     """Save before/after images and their histograms."""
 
     output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
 
-    fig, axes = plt.subplots(2, 2, figsize=(12, 9))
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
-    axes[0, 0].imshow(original, cmap="gray", vmin=0, vmax=255)
+    fig, axes = plt.subplots(
+        2,
+        2,
+        figsize=(12, 9),
+    )
+
+    axes[0, 0].imshow(
+        original,
+        cmap="gray",
+        vmin=0,
+        vmax=255,
+    )
+
     axes[0, 0].set_title("Original Image")
 
-    axes[0, 1].imshow(enhanced, cmap="gray", vmin=0, vmax=255)
-    axes[0, 1].set_title(f"After {method}")
+    axes[0, 1].imshow(
+        enhanced,
+        cmap="gray",
+        vmin=0,
+        vmax=255,
+    )
+
+    axes[0, 1].set_title(
+        f"After {method}"
+    )
 
     axes[1, 0].hist(
         original.ravel(),
         bins=256,
         range=(0, 256),
     )
-    axes[1, 0].set_title("Original Histogram")
+
+    axes[1, 0].set_title(
+        "Original Histogram"
+    )
+
     axes[1, 0].set_xlim(0, 255)
 
     axes[1, 1].hist(
@@ -178,18 +239,35 @@ def save_comparison_figure(
         bins=256,
         range=(0, 256),
     )
-    axes[1, 1].set_title(f"{method} Histogram")
+
+    axes[1, 1].set_title(
+        f"{method} Histogram"
+    )
+
     axes[1, 1].set_xlim(0, 255)
 
     for axis in axes.flat:
-        axis.set_xticks([0, 64, 128, 192, 255])
 
-    fig.suptitle(f"Enhancement Comparison - {image_id}")
+        axis.set_xticks(
+            [0, 64, 128, 192, 255]
+        )
+
+    fig.suptitle(
+        f"Enhancement Comparison - {image_id}"
+    )
+
     fig.tight_layout()
 
-    output_path = output_dir / f"{method}_{image_id}.png"
+    output_path = (
+        output_dir / f"{method}_{image_id}.png"
+    )
 
-    fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    fig.savefig(
+        output_path,
+        dpi=150,
+        bbox_inches="tight",
+    )
+
     plt.close(fig)
 
     return output_path
@@ -209,9 +287,16 @@ def _evaluate(job):
         ids=ids,
     )
 
-    elapsed = time.perf_counter() - start
+    elapsed = (
+        time.perf_counter() - start
+    )
 
-    return method, config, summary, elapsed
+    return (
+        method,
+        config,
+        summary,
+        elapsed,
+    )
 
 
 def run_study(
@@ -235,29 +320,50 @@ def run_study(
     """Run the enhancement comparison study on development images."""
 
     if not author.strip():
-        raise ValueError("author must be a GitHub username")
+
+        raise ValueError(
+            "author must be a GitHub username"
+        )
 
     if not ids:
-        raise ValueError("Development IDs cannot be empty")
+
+        raise ValueError(
+            "Development IDs cannot be empty"
+        )
 
     if sample_size is None and len(ids) != 3150:
+
         raise ValueError(
             f"Expected 3150 dev images, received {len(ids)}"
         )
 
     if sample_size is not None:
+
         if not 1 <= sample_size <= len(ids):
-            raise ValueError("Invalid sample size")
+
+            raise ValueError(
+                "Invalid sample size"
+            )
 
         rng = np.random.default_rng(0)
+
         ids = sorted(
-            rng.choice(ids, size=sample_size, replace=False).tolist()
+            rng.choice(
+                ids,
+                size=sample_size,
+                replace=False,
+            ).tolist()
         )
 
     if workers < 1:
-        raise ValueError("workers must be positive")
 
-    base_config = load_pipeline_config(config_path)
+        raise ValueError(
+            "workers must be positive"
+        )
+
+    base_config = load_pipeline_config(
+        config_path
+    )
 
     configs = enhancement_configs(
         base_config,
@@ -268,6 +374,7 @@ def run_study(
     )
 
     if figure_image_id is None:
+
         figure_image_id = ids[0]
 
     image_dir = Path(image_dir)
@@ -276,12 +383,15 @@ def run_study(
         (
             image_dir / f"{figure_image_id}{suffix}"
             for suffix in IMAGE_SUFFIXES
-            if (image_dir / f"{figure_image_id}{suffix}").is_file()
+            if (
+                image_dir / f"{figure_image_id}{suffix}"
+            ).is_file()
         ),
         None,
     )
 
     if image_path is None:
+
         raise FileNotFoundError(
             f"Figure image not found: {figure_image_id}"
         )
@@ -290,23 +400,21 @@ def run_study(
 
     figure_dir = Path(figures_dir)
 
-    for method, config in configs:
-        if method == "contrast_stretch":
-            params = config["enhancement"][
-                next(
-                    i for i, op in enumerate(config["enhancement"])
-                    if op["op"] == method
-                )
-            ]
-        else:
-            params = config["enhancement"][
-                next(
-                    i for i, op in enumerate(config["enhancement"])
-                    if op["op"] == method
-                )
-            ]
+    # Generate comparison figures.
 
-        enhanced = enhance_image(original, method, params)
+    for method, config in configs:
+
+        params = next(
+            op
+            for op in config["enhancement"]
+            if op["op"] == method
+        )
+
+        enhanced = enhance_image(
+            original,
+            method,
+            params,
+        )
 
         save_comparison_figure(
             original,
@@ -316,7 +424,11 @@ def run_study(
             figure_dir,
         )
 
-        print(f"Figure saved: {method}")
+        print(
+            f"Figure saved: {method}"
+        )
+
+    # Prepare evaluation jobs.
 
     jobs = [
         (
@@ -329,17 +441,34 @@ def run_study(
         for method, config in configs
     ]
 
+    # Run evaluations.
+
     if workers == 1:
-        results = [_evaluate(job) for job in jobs]
+
+        results = [
+            _evaluate(job)
+            for job in jobs
+        ]
+
     else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            results = list(pool.map(_evaluate, jobs))
+
+        with ProcessPoolExecutor(
+            max_workers=workers
+        ) as pool:
+
+            results = list(
+                pool.map(_evaluate, jobs)
+            )
 
     date = dt.date.today().isoformat()
 
+    # Save evaluation results and experiment logs.
+
     for method, config, summary, elapsed in results:
 
-        run_id = f"{date}-{config['name']}"
+        run_id = (
+            f"{date}-{config['name']}"
+        )
 
         write_evaluation(
             Path(runs_dir) / run_id,
@@ -356,7 +485,9 @@ def run_study(
         )
 
         for row in rows:
+
             row["stage"] = "enhancement"
+
             row["method"] = method
 
             run_type = (
@@ -372,7 +503,10 @@ def run_study(
                 f"worst={summary.worst_image_id}"
             )
 
-        append_log(log_path, rows)
+        append_log(
+            log_path,
+            rows,
+        )
 
         print(
             f"{method:<25} "
@@ -382,37 +516,93 @@ def run_study(
             f"Time={elapsed:.1f}s"
         )
 
-    print("\nEnhancement study completed.")
-    print(f"Figures: {figures_dir}")
-    print(f"Runs: {runs_dir}")
-    print(f"Log: {log_path}")
+    print(
+        "\nEnhancement study completed."
+    )
+
+    print(
+        f"Figures: {figures_dir}"
+    )
+
+    print(
+        f"Runs: {runs_dir}"
+    )
+
+    print(
+        f"Log: {log_path}"
+    )
 
 
 def main(argv=None):
+
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    parser.add_argument("--image-dir", required=True)
-    parser.add_argument("--annotation-dir", required=True)
-    parser.add_argument("--author", required=True)
+    parser.add_argument(
+        "--image-dir",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--annotation-dir",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--author",
+        required=True,
+    )
 
     parser.add_argument(
         "--ids-file",
         default="data/splits/dev.txt",
     )
 
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
-    parser.add_argument("--sample-size", type=int)
-    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--config",
+        default=str(DEFAULT_CONFIG),
+    )
 
-    parser.add_argument("--gamma", type=float, default=0.8)
-    parser.add_argument("--clahe-clip", type=float, default=2.0)
-    parser.add_argument("--clahe-tiles", type=int, default=8)
-    parser.add_argument("--background-ksize", type=int, default=51)
+    parser.add_argument(
+        "--sample-size",
+        type=int,
+    )
 
-    parser.add_argument("--figure-image-id")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+    )
+
+    parser.add_argument(
+        "--gamma",
+        type=float,
+        default=0.8,
+    )
+
+    parser.add_argument(
+        "--clahe-clip",
+        type=float,
+        default=2.0,
+    )
+
+    parser.add_argument(
+        "--clahe-tiles",
+        type=int,
+        default=8,
+    )
+
+    parser.add_argument(
+        "--background-ksize",
+        type=int,
+        default=51,
+    )
+
+    parser.add_argument(
+        "--figure-image-id",
+    )
 
     parser.add_argument(
         "--figures-dir",
@@ -432,9 +622,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if Path(args.ids_file).name != "dev.txt":
-        parser.error("Only the development split is allowed.")
 
-    ids = read_ids_file(args.ids_file)
+        parser.error(
+            "Only the development split is allowed."
+        )
+
+    ids = read_ids_file(
+        args.ids_file
+    )
 
     run_study(
         args.image_dir,
@@ -458,4 +653,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+
+    raise SystemExit(
+        main()
+    )
