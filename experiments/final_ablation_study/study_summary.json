@@ -1,0 +1,17 @@
+{
+    "study": "Background Flattening Ablation Study",
+    "dataset": "PVELAD EL2021 Dev Split",
+    "image_count": 3150,
+    "flattening_ksize": 31,
+    "baseline": {
+        "mean_iou": 0.2731784385632383,
+        "mean_count_error": 51.70095238095238,
+        "time_seconds": 597.33
+    },
+    "with_background_flattening": {
+        "mean_iou": 0.2745010309282742,
+        "mean_count_error": 308.75174603174605,
+        "time_seconds": 671.86
+    },
+    "conclusion": "Background flattening produced a slight IoU improvement but substantially increased count error and false positives."
+}
