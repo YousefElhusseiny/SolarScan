@@ -1,0 +1,9 @@
+{
+  "dataset": "Dev Split",
+  "image_count": 3150,
+  "experiments_completed": 6,
+  "best_experiment_by_count_error": "mean_7x7",
+  "best_mean_count_error": 29.0184126984127,
+  "best_mean_iou": 0.27335718862158975,
+  "note": "IoU differences should be interpreted cautiously due to full-image bounding boxes."
+}
