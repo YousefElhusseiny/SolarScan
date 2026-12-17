@@ -1,0 +1,98 @@
+{
+  "best_image_id": "img021968",
+  "best_image_iou": 0.9902572631835938,
+  "detection_at_0_3": {
+    "f1": 0.015976393719043105,
+    "fn": 4234,
+    "fp": 135827,
+    "precision": 0.008301451476300343,
+    "recall": 0.21169242226773413,
+    "tp": 1137
+  },
+  "detection_at_0_5": {
+    "f1": 0.014501001159237012,
+    "fn": 4339,
+    "fp": 135932,
+    "precision": 0.007534826669781841,
+    "recall": 0.1921429901321914,
+    "tp": 1032
+  },
+  "image_count": 3150,
+  "lowest_iou_cases": [
+    {
+      "box_union_iou": 0.0,
+      "count_error": 44,
+      "ground_truth_count": 0,
+      "image_id": "img003081",
+      "predicted_count": 44
+    },
+    {
+      "box_union_iou": 0.0,
+      "count_error": 52,
+      "ground_truth_count": 0,
+      "image_id": "img003220",
+      "predicted_count": 52
+    },
+    {
+      "box_union_iou": 0.0,
+      "count_error": 66,
+      "ground_truth_count": 0,
+      "image_id": "img003229",
+      "predicted_count": 66
+    },
+    {
+      "box_union_iou": 0.0,
+      "count_error": 32,
+      "ground_truth_count": 0,
+      "image_id": "img021838",
+      "predicted_count": 32
+    },
+    {
+      "box_union_iou": 0.000629425048828125,
+      "count_error": 46,
+      "ground_truth_count": 1,
+      "image_id": "img002291",
+      "predicted_count": 47
+    },
+    {
+      "box_union_iou": 0.0007009506225585938,
+      "count_error": 44,
+      "ground_truth_count": 1,
+      "image_id": "img002501",
+      "predicted_count": 45
+    },
+    {
+      "box_union_iou": 0.0008869171142578125,
+      "count_error": 59,
+      "ground_truth_count": 1,
+      "image_id": "img001454",
+      "predicted_count": 60
+    },
+    {
+      "box_union_iou": 0.00091552734375,
+      "count_error": 44,
+      "ground_truth_count": 1,
+      "image_id": "img002288",
+      "predicted_count": 45
+    },
+    {
+      "box_union_iou": 0.0009298324584960938,
+      "count_error": 52,
+      "ground_truth_count": 1,
+      "image_id": "img001503",
+      "predicted_count": 53
+    },
+    {
+      "box_union_iou": 0.0009298324584960938,
+      "count_error": 49,
+      "ground_truth_count": 1,
+      "image_id": "img002290",
+      "predicted_count": 50
+    }
+  ],
+  "mean_count_error": 41.775555555555556,
+  "mean_iou": 0.2731374422018701,
+  "std_iou": 0.370172351558633,
+  "worst_image_id": "img003081",
+  "worst_image_iou": 0.0
+}
